@@ -1,65 +1,74 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+
+const MOCK_ITEMS = [
+  { id: 1, title: '使わなくなった自転車', price: '¥5,000', location: '世田谷区', image: '🚲', type: 'recommend' },
+  { id: 2, title: '観葉植物（モンステラ）', price: '交換希望', location: '目黒区', image: '🌿', type: 'recommend' },
+  { id: 3, title: '余ったお米 5kg', price: '¥1,500', location: '杉並区', image: '🌾', type: 'recommend' },
+  { id: 4, title: '子供服サイズ100', price: '無料', location: '世田谷区', image: '👕', type: 'following' },
+  { id: 5, title: '読まなくなった小説まとめ', price: '¥500', location: '渋谷区', image: '📚', type: 'following' },
+];
 
 export default function Home() {
+  const [activeTab, setActiveTab] = useState<'recommend' | 'following'>('recommend');
+  const displayItems = MOCK_ITEMS.filter((item) => item.type === activeTab);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-gray-50 pb-20">
+      <header className="fixed top-0 w-full bg-white shadow-sm z-10">
+        <div className="flex justify-between items-center px-4 py-3">
+          <h1 className="text-xl font-bold text-teal-600">Local Exchange</h1>
+          <button className="p-2 text-gray-600">🔔</button>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="flex border-b">
+          <button onClick={() => setActiveTab('recommend')} className={`flex-1 py-3 text-sm font-medium ${activeTab === 'recommend' ? 'text-teal-600 border-b-2 border-teal-600' : 'text-gray-500'}`}>おすすめ</button>
+          <button onClick={() => setActiveTab('following')} className={`flex-1 py-3 text-sm font-medium ${activeTab === 'following' ? 'text-teal-600 border-b-2 border-teal-600' : 'text-gray-500'}`}>フォロー中</button>
+        </div>
+      </header>
+
+      <main className="pt-28 px-4">
+        <div className="grid grid-cols-2 gap-4">
+          {displayItems.map((item) => (
+            /* ↓↓↓ ここを変更しました（クリックで詳細へ） ↓↓↓ */
+            <Link key={item.id} href={`/items/${item.id}`} className="block">
+              <div className="bg-white rounded-lg shadow overflow-hidden h-full">
+                <div className="h-32 bg-gray-200 flex items-center justify-center text-4xl">{item.image}</div>
+                <div className="p-3">
+                  <h3 className="font-bold text-sm text-gray-800 truncate">{item.title}</h3>
+                  <div className="flex justify-between items-center mt-2">
+                    <span className="text-teal-600 font-bold text-sm">{item.price}</span>
+                    <span className="text-xs text-gray-500">📍{item.location}</span>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          ))}
         </div>
       </main>
+
+      <nav className="fixed bottom-0 w-full bg-white border-t py-2 px-6 flex justify-between items-center text-xs text-gray-500">
+        <Link href="/" className="flex flex-col items-center text-teal-600">
+          <span className="text-xl">🏠</span>
+          <span>ホーム</span>
+        </Link>
+        <Link href="/search" className="flex flex-col items-center hover:text-teal-600">
+          <span className="text-xl">🔍</span>
+          <span>検索</span>
+        </Link>
+        <Link href="/sell" className="-mt-6 bg-teal-500 rounded-full p-4 shadow-lg text-white">
+          <span className="text-2xl">📷</span>
+        </Link>
+        <div className="flex flex-col items-center">
+          <span className="text-xl">💬</span>
+          <span>通知</span>
+        </div>
+        <Link href="/profile" className="flex flex-col items-center hover:text-teal-600">
+          <span className="text-xl">👤</span>
+          <span>私のこと</span>
+        </Link>
+      </nav>
     </div>
   );
 }
